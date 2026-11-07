@@ -1,0 +1,296 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f6f9;
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Sidebar */
+
+.sidebar {
+    width: 230px;
+    background: #172554;
+    color: white;
+    padding: 25px 15px;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    flex-shrink: 0;
+}
+
+.sidebar h2 {
+    margin-bottom: 35px;
+    text-align: center;
+}
+
+.sidebar nav {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.sidebar a {
+    color: white;
+    text-decoration: none;
+    padding: 13px;
+    border-radius: 6px;
+}
+
+.sidebar a:hover,
+.sidebar a.active {
+    background: #2563eb;
+}
+
+#logoutBtn {
+    margin-top: auto;
+    padding: 12px;
+    background: #dc2626;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+/* Main content */
+
+.main-content {
+    flex: 1;
+    min-width: 0;
+    padding: 35px;
+}
+
+header {
+    margin-bottom: 30px;
+}
+
+header h1 {
+    color: #172554;
+    margin-bottom: 8px;
+}
+
+.section-title {
+    color: #172554;
+    margin-bottom: 20px;
+}
+
+/* Loan cards */
+
+.loan-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+}
+
+.loan-card {
+    background: white;
+    padding: 22px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.loan-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    gap: 10px;
+}
+
+.loan-card-header h3 {
+    color: #172554;
+}
+
+.loan-status {
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.status-active {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.status-closed {
+    background: #e5e7eb;
+    color: #374151;
+}
+
+.loan-info {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    margin-bottom: 20px;
+}
+
+.info-item p:first-child {
+    color: #64748b;
+    font-size: 13px;
+    margin-bottom: 6px;
+}
+
+.info-item p:last-child {
+    font-weight: bold;
+    color: #172554;
+    overflow-wrap: anywhere;
+}
+
+.outstanding {
+    background: #eff6ff;
+    padding: 15px;
+    border-radius: 7px;
+    margin-bottom: 20px;
+}
+
+.outstanding p:first-child {
+    color: #475569;
+    font-size: 13px;
+    margin-bottom: 5px;
+}
+
+.outstanding p:last-child {
+    color: #1d4ed8;
+    font-size: 22px;
+    font-weight: bold;
+}
+
+.next-payment {
+    margin-bottom: 20px;
+    line-height: 1.7;
+    font-size: 14px;
+}
+
+.history-btn {
+    width: 100%;
+    padding: 12px;
+    background: #172554;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.history-btn:hover {
+    background: #2563eb;
+}
+
+/* Repayment history */
+
+.repayment-section {
+    margin-top: 40px;
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.repayment-section h2 {
+    color: #172554;
+    margin-bottom: 20px;
+}
+
+.table-container {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 850px;
+}
+
+th, td {
+    padding: 14px;
+    text-align: left;
+    border-bottom: 1px solid #eee;
+    white-space: nowrap;
+}
+
+th {
+    background: #f1f5f9;
+    color: #172554;
+}
+
+#repaymentMessage {
+    margin-top: 15px;
+    color: #dc2626;
+}
+
+@media (max-width: 768px) {
+    body {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+        min-height: auto;
+    }
+
+    .sidebar nav {
+        flex-direction: row;
+        flex-wrap: wrap;
+    }
+
+    .sidebar h2 {
+        margin-bottom: 15px;
+    }
+
+    #logoutBtn {
+        margin-top: 15px;
+    }
+
+    .main-content {
+        padding: 20px;
+    }
+}
+.repayment-form-section {
+    margin-top: 30px;
+    padding: 25px;
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.repayment-form-section h2 {
+    color: #172554;
+    margin-bottom: 15px;
+}
+
+.repayment-form-section form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-width: 400px;
+    margin-top: 20px;
+}
+
+.repayment-form-section input {
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+}
+
+.repayment-form-section button {
+    padding: 12px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    background: #172554;
+    color: white;
+}
+
+#cancelRepaymentBtn {
+    background: #64748b;
+}
+
+#repaymentFormMessage {
+    margin-top: 15px;
+}
