@@ -1,0 +1,34 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Banking System - Login</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <div class="login-container">
+        <h1>Banking System</h1>
+        <p class="subtitle">Customer Login</p>
+
+        <form id="loginForm">
+            <label for="customerId">Customer ID</label>
+            <input
+                type="number"
+                id="customerId"
+                placeholder="Enter your Customer ID"
+                required
+                min="1"
+            >
+
+            <button type="submit" id="loginButton">Login</button>
+
+            <p id="errorMessage"></p>
+        </form>
+    </div>
+
+    <script src="js/login.js"></script>
+</body>
+</html>

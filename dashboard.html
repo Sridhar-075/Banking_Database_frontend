@@ -1,0 +1,66 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Banking System - Dashboard</title>
+    <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+
+    <div class="layout">
+
+        <aside class="sidebar">
+            <h2>Banking System</h2>
+
+            <nav>
+                <a href="dashboard.html" class="active">Dashboard</a>
+                <a href="accounts.html">My Accounts</a>
+                <a href="transfer.html">Transfer Money</a>
+                <a href="transactions.html">Transactions</a>
+                <a href="loans.html">Loans</a>
+            </nav>
+
+            <button id="logoutButton">Logout</button>
+        </aside>
+
+        <main class="main-content">
+
+            <header>
+                <h1>Dashboard</h1>
+                <p>Welcome, <span id="customerName">Customer</span>!</p>
+            </header>
+
+            <section class="account-section">
+                <h2>My Accounts</h2>
+
+                <div id="accountsContainer" class="accounts-container">
+                    <p>Loading accounts...</p>
+                </div>
+            </section>
+
+            <section class="quick-actions">
+                <h2>Quick Actions</h2>
+
+                <div class="actions-container">
+                    <a href="transfer.html" class="action-card">
+                        Transfer Money
+                    </a>
+
+                    <a href="transactions.html" class="action-card">
+                        View Transactions
+                    </a>
+
+                    <a href="loans.html" class="action-card">
+                        View Loans
+                    </a>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script src="js/dashboard.js"></script>
+</body>
+</html>
