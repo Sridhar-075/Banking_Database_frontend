@@ -1,0 +1,94 @@
+
+.total-balance {
+    background-color: #1e40af;
+    color: white;
+    padding: 25px;
+    border-radius: 10px;
+    margin-bottom: 35px;
+}
+
+.total-balance p {
+    margin-bottom: 12px;
+    opacity: 0.85;
+}
+
+.total-balance h2 {
+    font-size: 32px;
+}
+
+.accounts-section h2 {
+    margin-bottom: 20px;
+    color: #1e293b;
+}
+
+.accounts-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 20px;
+}
+
+.account-card {
+    background-color: white;
+    padding: 25px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.account-card h3 {
+    color: #1e40af;
+    margin-bottom: 15px;
+}
+
+.account-card .account-number {
+    color: #64748b;
+    font-size: 14px;
+    margin-bottom: 15px;
+}
+
+.account-card .balance {
+    font-size: 25px;
+    font-weight: bold;
+    color: #15803d;
+    margin-bottom: 20px;
+}
+
+.account-info {
+    margin-bottom: 10px;
+    font-size: 14px;
+    color: #475569;
+}
+
+.account-status {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 15px;
+    font-size: 12px;
+    margin-top: 10px;
+    background-color: #dcfce7;
+    color: #15803d;
+}
+
+.account-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.account-actions a {
+    flex: 1;
+    text-align: center;
+    padding: 10px 5px;
+    border-radius: 5px;
+    text-decoration: none;
+    font-size: 13px;
+    background-color: #eff6ff;
+    color: #1e40af;
+}
+
+.account-actions a:hover {
+    background-color: #dbeafe;
+}
+
+.error-message {
+    color: #dc2626;
+}

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Accounts - Banking System</title>
+
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="css/accounts.css">
+</head>
+<body>
+
+    <div class="layout">
+
+        <aside class="sidebar">
+            <h2>Banking System</h2>
+
+            <nav>
+                <a href="dashboard.html">Dashboard</a>
+                <a href="accounts.html" class="active">My Accounts</a>
+                <a href="transfer.html">Transfer Money</a>
+                <a href="transactions.html">Transactions</a>
+                <a href="loans.html">Loans</a>
+            </nav>
+
+            <button id="logoutButton">Logout</button>
+        </aside>
+
+        <main class="main-content">
+
+            <header>
+                <h1>My Accounts</h1>
+                <p>View and manage your bank accounts.</p>
+            </header>
+
+            <!-- Total balance -->
+            <section class="total-balance">
+                <p>Total Balance Across All Accounts</p>
+                <h2 id="totalBalance">Loading...</h2>
+            </section>
+
+            <!-- Account cards -->
+            <section class="accounts-section">
+                <h2>Your Accounts</h2>
+
+                <div id="accountsContainer" class="accounts-container">
+                    <p>Loading accounts...</p>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script src="js/accounts.js"></script>
+</body>
+</html>
