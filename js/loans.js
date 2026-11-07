@@ -22,14 +22,99 @@ const API_URL = "http://localhost:8000";
 const customer = JSON.parse(
     sessionStorage.getItem("customer") || "null"
 );
+const createLoanForm =
+    document.getElementById("createLoanForm");
 
+const loanTypeSelect =
+    document.getElementById("loanType");
+
+const disbursementAccountSelect =
+    document.getElementById("disbursementAccount");
+
+const createLoanBtn =
+    document.getElementById("createLoanBtn");
+
+const createLoanMessage =
+    document.getElementById("createLoanMessage");
+
+const createLoanReceipt =
+    document.getElementById("createLoanReceipt");
 
 const loanContainer = document.getElementById("loanContainer");
 const repaymentTable = document.getElementById("repaymentTable");
 const repaymentTitle = document.getElementById("repaymentTitle");
 const repaymentMessage = document.getElementById("repaymentMessage");
+async function loadLoanTypes() {
 
+    try {
+        const response = await fetch(`${API_URL}/loan/types`);
 
+        if (!response.ok) {
+            throw new Error("Unable to load loan types.");
+        }
+
+        const loanTypes = await response.json();
+
+        loanTypes.forEach(type => {
+
+            const option = document.createElement("option");
+
+            option.value = type.id;
+            option.textContent =
+                `${type.category} (${type.interest_rate}% p.a.)`;
+
+            loanTypeSelect.appendChild(option);
+        });
+
+    } catch (error) {
+        createLoanMessage.style.color = "#dc2626";
+        createLoanMessage.textContent = error.message;
+        createLoanBtn.disabled = true;
+    }
+}
+
+async function loadDisbursementAccounts() {
+
+    try {
+        const response = await fetch(
+            `${API_URL}/accounts/${customer["id"]}`
+        );
+
+        if (!response.ok) {
+            throw new Error("Unable to load accounts.");
+        }
+
+        const accounts = await response.json();
+
+        const activeAccounts = accounts.filter(
+            account => account.status.toUpperCase() === "ACTIVE"
+        );
+
+        activeAccounts.forEach(account => {
+
+            const option = document.createElement("option");
+
+            option.value = account.account_number;
+
+            option.textContent =
+                `${account.account_type} - ${account.account_number}`;
+
+            disbursementAccountSelect.appendChild(option);
+        });
+
+    } catch (error) {
+        createLoanMessage.style.color = "#dc2626";
+        createLoanMessage.textContent = error.message;
+        createLoanBtn.disabled = true;
+    }
+}
+if (!customer) {
+    window.location.href = "login.html";
+} else {
+    loadLoans();
+    loadLoanTypes();
+    loadDisbursementAccounts();
+}
 // Format amount as Indian currency
 function formatCurrency(amount) {
     return Number(amount).toLocaleString("en-IN", {
@@ -50,12 +135,7 @@ function formatDate(dateString) {
 }
 
 
-// Check login
-if (!customer) {
-    window.location.href = "login.html";
-} else {
-    loadLoans();
-}
+
 
 
 // Fetch all loans belonging to the customer
@@ -293,7 +373,7 @@ function displayRepayments(repayments) {
 // Logout
 document.getElementById("logoutBtn").addEventListener("click", () => {
 
-    sessionStorage.removeItem("customer_id");
+    sessionStorage.removeItem("customer");
 
     window.location.href = "login.html";
 });
@@ -385,3 +465,105 @@ document.getElementById("cancelRepaymentBtn")
         repaymentForm.reset();
         repaymentFormMessage.textContent = "";
     });
+
+
+createLoanForm.addEventListener("submit", async (event) => {
+
+    event.preventDefault();
+
+    const requestData = {
+        customer_id: Number(customer["id"]),
+        disbursement_account: Number(
+            disbursementAccountSelect.value
+        ),
+        loan_type_id: Number(loanTypeSelect.value),
+        principal_amount: Number(
+            document.getElementById("principalAmount").value
+        ),
+        tenure_months: Number(
+            document.getElementById("tenureMonths").value
+        )
+    };
+
+    if (
+        !Number.isFinite(requestData.principal_amount) ||
+        requestData.principal_amount <= 0 ||
+        !Number.isInteger(requestData.tenure_months) ||
+        requestData.tenure_months < 1 ||
+        requestData.tenure_months > 600
+    ) {
+        createLoanMessage.style.color = "#dc2626";
+        createLoanMessage.textContent =
+            "Please enter valid loan details.";
+        return;
+    }
+
+    createLoanBtn.disabled = true;
+    createLoanBtn.textContent = "Creating Loan...";
+
+    createLoanMessage.textContent = "";
+    createLoanReceipt.hidden = true;
+
+    try {
+
+        const response = await fetch(`${API_URL}/loan/create`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(requestData)
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                data.detail || "Loan creation failed."
+            );
+        }
+
+        displayCreatedLoan(data);
+
+        createLoanForm.reset();
+
+        // Refresh the loan overview
+        await loadLoans();
+
+    } catch (error) {
+
+        createLoanMessage.style.color = "#dc2626";
+        createLoanMessage.textContent = error.message;
+
+    } finally {
+
+        createLoanBtn.disabled = false;
+        createLoanBtn.textContent = "Create Loan";
+    }
+});
+
+function displayCreatedLoan(data) {
+
+    createLoanReceipt.hidden = false;
+
+    document.getElementById("createdLoanId").textContent =
+        data.loan_id;
+
+    document.getElementById("createdTransactionId").textContent =
+        data.transaction_id;
+
+    document.getElementById("createdPrincipal").textContent =
+        formatCurrency(data.principal_amount);
+
+    document.getElementById("createdInterest").textContent =
+        `${(Number(data.monthly_interest_rate) * 100).toFixed(3)}%`;
+
+    document.getElementById("createdEmi").textContent =
+        formatCurrency(data.emi_amount);
+
+    document.getElementById("createdDueDate").textContent =
+        formatDate(data.next_payment_due);
+
+    createLoanReceipt.scrollIntoView({
+        behavior: "smooth"
+    });
+}

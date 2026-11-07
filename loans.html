@@ -29,6 +29,97 @@
             <h1>My Loans</h1>
             <p>View your loan details and repayment history.</p>
         </header>
+        
+        <section class="create-loan-section">
+            <h2>Apply for a Loan</h2>
+            <p>Fill in the details below to create a new loan.</p>
+
+            <form id="createLoanForm">
+
+                <div class="form-group">
+                    <label for="loanType">Loan Type</label>
+                    <select id="loanType" required>
+                        <option value="">Select loan type</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="disbursementAccount">
+                        Disbursement Account
+                    </label>
+                    <select id="disbursementAccount" required>
+                        <option value="">Select account</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="principalAmount">Loan Amount (₹)</label>
+                    <input
+                        type="number"
+                        id="principalAmount"
+                        min="0.01"
+                        step="0.01"
+                        placeholder="Enter loan amount"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="tenureMonths">Tenure (Months)</label>
+                    <input
+                        type="number"
+                        id="tenureMonths"
+                        min="1"
+                        max="600"
+                        placeholder="Enter tenure"
+                        required
+                    >
+                </div>
+
+                <button type="submit" id="createLoanBtn">
+                    Create Loan
+                </button>
+
+            </form>
+
+            <p id="createLoanMessage"></p>
+        </section>
+
+        <section id="createLoanReceipt" class="create-loan-receipt" hidden>
+            <h2>Loan Created Successfully!</h2>
+
+            <div class="receipt-grid">
+                <div>
+                    <span>Loan ID</span>
+                    <strong id="createdLoanId"></strong>
+                </div>
+
+                <div>
+                    <span>Transaction ID</span>
+                    <strong id="createdTransactionId"></strong>
+                </div>
+
+                <div>
+                    <span>Principal Amount</span>
+                    <strong id="createdPrincipal"></strong>
+                </div>
+
+                <div>
+                    <span>Monthly Interest Rate</span>
+                    <strong id="createdInterest"></strong>
+                </div>
+
+                <div>
+                    <span>Monthly EMI</span>
+                    <strong id="createdEmi"></strong>
+                </div>
+
+                <div>
+                    <span>First Payment Due</span>
+                    <strong id="createdDueDate"></strong>
+                </div>
+            </div>
+        </section>
 
         <section>
             <h2 class="section-title">Loan Overview</h2>

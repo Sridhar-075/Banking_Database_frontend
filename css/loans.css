@@ -294,3 +294,88 @@ th {
 #repaymentFormMessage {
     margin-top: 15px;
 }
+
+.create-loan-section {
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+    margin-bottom: 30px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.create-loan-section h2 {
+    color: #172554;
+    margin-bottom: 8px;
+}
+
+.create-loan-section > p {
+    color: #64748b;
+    margin-bottom: 20px;
+}
+
+#createLoanForm {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.form-group label {
+    font-weight: bold;
+    font-size: 14px;
+}
+
+.form-group input,
+.form-group select {
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    width: 100%;
+}
+
+#createLoanBtn {
+    grid-column: 1 / -1;
+    padding: 13px;
+    background: #172554;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+#createLoanBtn:hover {
+    background: #2563eb;
+}
+
+#createLoanBtn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+#createLoanMessage {
+    margin-top: 15px;
+}
+
+.create-loan-receipt {
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+    margin-bottom: 30px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.create-loan-receipt h2 {
+    color: #16a34a;
+    margin-bottom: 20px;
+}
+
+@media (max-width: 600px) {
+    #createLoanForm {
+        grid-template-columns: 1fr;
+    }
+}
