@@ -1,0 +1,94 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transactions</title>
+    <link rel="stylesheet" href="css/transactions.css">
+</head>
+<body>
+
+    <div class="sidebar">
+        <h2>Banking System</h2>
+
+        <nav>
+            <a href="dashboard.html">Dashboard</a>
+            <a href="accounts.html">My Accounts</a>
+            <a href="transfer.html">Transfer Money</a>
+            <a href="transactions.html" class="active">Transactions</a>
+            <a href="loans.html">Loans</a>
+        </nav>
+
+        <button id="logoutBtn">Logout</button>
+    </div>
+
+    <main class="main-content">
+
+        <header>
+            <h1>Transaction History</h1>
+            <p>View and track your account transactions.</p>
+        </header>
+
+        <section class="filters">
+
+            <div class="filter-group">
+                <label for="accountFilter">Account</label>
+                <select id="accountFilter">
+                    <option value="all">All Accounts</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label for="typeFilter">Transaction Type</label>
+                <select id="typeFilter">
+                    <option value="all">All Types</option>
+                    <option value="CREDIT">Credit</option>
+                    <option value="DEBIT">Debit</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label for="dateFilter">Date</label>
+                <input type="date" id="dateFilter">
+            </div>
+
+            <button id="resetBtn">Reset Filters</button>
+
+        </section>
+
+        <section class="transaction-section">
+
+            <h2>All Transactions</h2>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Transaction ID</th>
+                            <th>Date & Time</th>
+                            <th>Type</th>
+                            <th>Credit / Debit</th>
+                            <th>Amount</th>
+                            <th>Account Number</th>
+                            <th>Description</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="transactionTable">
+                        <tr>
+                            <td colspan="7">Loading transactions...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <p id="message"></p>
+
+        </section>
+
+    </main>
+
+    <script src="js/transactions.js"></script>
+</body>
+</html>
