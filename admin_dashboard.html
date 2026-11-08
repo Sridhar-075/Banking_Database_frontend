@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Banking System</title>
+
+    <!-- Existing reference styling -->
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="css/accounts.css">
+
+    <!-- Admin-specific styling -->
+    <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+
+    <div class="layout">
+
+        <!-- Left Sidebar adhering to exact reference styling -->
+        <aside class="sidebar">
+            <h2>Banking System</h2>
+
+            <nav>
+                <a href="#dashboard" class="nav-item active" id="navDashboard">Admin Dashboard</a>
+                <a href="#create-account" class="nav-item" id="navCreateAccount">Create Accounts</a>
+                <a href="#loan-rates" class="nav-item" id="navLoanRates">Manage Loan Interest Rates</a>
+                <a href="#add-branch" class="nav-item" id="navAddBranch">Add New Branches</a>
+                <a href="#customers" class="nav-item" id="navCustomers">All Customers</a>
+                <a href="#accounts" class="nav-item" id="navAccounts">Manage Accounts</a>
+            </nav>
+
+            <button id="logoutButton">Logout</button>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+
+            <!-- Section A: Page Header -->
+            <header>
+                <h1>Admin Dashboard</h1>
+                <p>Manage accounts, loan interest rates, bank branches and customers.</p>
+                <div class="demo-badge">Frontend Demonstration Mode</div>
+            </header>
+
+            <!-- Feedback Notification Banner -->
+            <div id="actionNotification" class="notification-banner hidden">
+                <span id="notificationMessage"></span>
+                <button type="button" class="notification-close" id="notificationClose">&times;</button>
+            </div>
+
+            <!-- Section 1: Dashboard Statistics (Summary Cards) -->
+            <section class="admin-stats-section" id="dashboard">
+                <h2>System Overview</h2>
+
+                <div class="stats-grid">
+                    <!-- Total Customers Card -->
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <span class="stat-title">Total Customers</span>
+                            <span class="stat-tag tag-blue">Registered</span>
+                        </div>
+                        <div class="stat-value" id="statTotalCustomers">--</div>
+                        <div class="stat-subtitle">Registered account holders</div>
+                    </div>
+
+                    <!-- Total Bank Accounts Card -->
+                    <div class="stat-card stat-card-active">
+                        <div class="stat-header">
+                            <span class="stat-title">Total Accounts</span>
+                            <span class="stat-tag tag-green">Operational</span>
+                        </div>
+                        <div class="stat-value text-green" id="statTotalAccounts">--</div>
+                        <div class="stat-subtitle">Savings and Current accounts</div>
+                    </div>
+
+                    <!-- Total Branches Card -->
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <span class="stat-title">Total Branches</span>
+                            <span class="stat-tag tag-blue">Network</span>
+                        </div>
+                        <div class="stat-value" id="statTotalBranches">--</div>
+                        <div class="stat-subtitle">Active branch locations</div>
+                    </div>
+
+                    <!-- Available Loan Types Card -->
+                    <div class="stat-card stat-card-purple">
+                        <div class="stat-header">
+                            <span class="stat-title">Available Loan Types</span>
+                            <span class="stat-tag tag-purple">Products</span>
+                        </div>
+                        <div class="stat-value text-purple" id="statAvailableLoanTypes">--</div>
+                        <div class="stat-subtitle">Active loan lending schemes</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section 2: Create Accounts Module -->
+            <section class="admin-section" id="create-account">
+                <div class="section-header">
+                    <div>
+                        <h2>Create Bank Account</h2>
+                        <p class="section-desc">Open a new Savings or Current account for an existing registered customer.</p>
+                    </div>
+                </div>
+
+                <form id="createAccountForm" class="admin-form">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="accountCustomerSelect">Select Customer <span class="required">*</span></label>
+                            <select id="accountCustomerSelect" required>
+                                <option value="" disabled selected>-- Select an existing customer --</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="accountBranchSelect">Select Branch <span class="required">*</span></label>
+                            <select id="accountBranchSelect" required>
+                                <option value="" disabled selected>-- Select a branch location --</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="accountTypeSelect">Account Type <span class="required">*</span></label>
+                            <select id="accountTypeSelect" required>
+                                <option value="Savings" selected>Savings Account</option>
+                                <option value="Current">Current Account</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="initialDepositInput">Initial Deposit Amount (₹) <span class="required">*</span></label>
+                            <input
+                                type="number"
+                                id="initialDepositInput"
+                                min="0"
+                                step="0.01"
+                                placeholder="e.g. 5000.00"
+                                required
+                            >
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn-primary" id="createAccountSubmitBtn">
+                            Create Account
+                        </button>
+                        <button type="reset" class="btn-secondary">
+                            Clear Form
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Section 3: Manage Loan Interest Rates Module -->
+            <section class="admin-section" id="loan-rates">
+                <div class="section-header">
+                    <div>
+                        <h2>Manage Loan Interest Rates</h2>
+                        <p class="section-desc">Adjust and configure standard annual percentage interest rates across loan categories.</p>
+                    </div>
+                    <div class="section-badge-counter">
+                        <span id="loanTypesCountBadge" class="counter-badge counter-badge-blue">5 Products</span>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="admin-table" id="loanRatesTable">
+                        <thead>
+                            <tr>
+                                <th>Loan Category / Type</th>
+                                <th>Description</th>
+                                <th>Current Rate (% p.a.)</th>
+                                <th>New Rate (% p.a.)</th>
+                                <th class="text-center">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="loanRatesTbody">
+                            <!-- Populated dynamically via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Section 4: Add New Branches Module -->
+            <section class="admin-section" id="add-branch">
+                <div class="section-header">
+                    <div>
+                        <h2>Add New Branch</h2>
+                        <p class="section-desc">Register a new physical bank branch location into the network.</p>
+                    </div>
+                </div>
+
+                <form id="addBranchForm" class="admin-form">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="branchNameInput">Branch Name <span class="required">*</span></label>
+                            <input
+                                type="text"
+                                id="branchNameInput"
+                                placeholder="e.g. Pune Central Branch"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="branchCodeInput">Branch Code <span class="required">*</span></label>
+                            <input
+                                type="text"
+                                id="branchCodeInput"
+                                placeholder="e.g. BR-PUN01"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="branchCityInput">City <span class="required">*</span></label>
+                            <input
+                                type="text"
+                                id="branchCityInput"
+                                placeholder="e.g. Pune"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="branchStateInput">State <span class="required">*</span></label>
+                            <input
+                                type="text"
+                                id="branchStateInput"
+                                placeholder="e.g. Maharashtra"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label for="branchAddressInput">Address <span class="required">*</span></label>
+                            <input
+                                type="text"
+                                id="branchAddressInput"
+                                placeholder="e.g. 45 FC Road, Shivaji Nagar"
+                                required
+                            >
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn-primary" id="addBranchSubmitBtn">
+                            Add Branch
+                        </button>
+                        <button type="reset" class="btn-secondary">
+                            Clear Form
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Current Branches Table -->
+                <div class="sub-section">
+                    <h3 class="sub-section-title">Current Active Branches</h3>
+                    <div class="table-responsive">
+                        <table class="admin-table" id="branchesTable">
+                            <thead>
+                                <tr>
+                                    <th>Branch ID</th>
+                                    <th>Branch Code</th>
+                                    <th>Branch Name</th>
+                                    <th>City</th>
+                                    <th>State</th>
+                                    <th>Address</th>
+                                </tr>
+                            </thead>
+                            <tbody id="branchesTbody">
+                                <!-- Populated dynamically via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section 5: All Customers Module -->
+            <section class="admin-section" id="customers">
+                <div class="section-header">
+                    <div>
+                        <h2>All Customers</h2>
+                        <p class="section-desc">View registered customer profiles and contact details.</p>
+                    </div>
+                    <div class="section-badge-counter">
+                        <span id="customersCountBadge" class="counter-badge counter-badge-blue">8 Customers</span>
+                    </div>
+                </div>
+
+                <!-- Customers Search Toolbar -->
+                <div class="toolbar-container">
+                    <div class="search-box">
+                        <input
+                            type="text"
+                            id="customersSearchInput"
+                            placeholder="Search by Customer ID, Name, Email, or Phone Number..."
+                        >
+                    </div>
+
+                    <button type="button" id="resetCustomersFilterBtn" class="btn-secondary">
+                        Clear Search
+                    </button>
+                </div>
+
+                <!-- Customers Table -->
+                <div class="table-responsive">
+                    <table class="admin-table" id="customersTable">
+                        <thead>
+                            <tr>
+                                <th>Customer ID</th>
+                                <th>Customer Name</th>
+                                <th>Email</th>
+                                <th>Phone Number</th>
+                                <th>Address</th>
+                            </tr>
+                        </thead>
+                        <tbody id="customersTbody">
+                            <!-- Populated dynamically via JS -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <div id="noCustomersMessage" class="empty-state hidden">
+                    <p>No customers match your search criteria.</p>
+                </div>
+            </section>
+
+            <!-- Section 6: Manage Accounts Viewer -->
+            <section class="admin-section" id="accounts">
+                <div class="section-header">
+                    <div>
+                        <h2>Manage Accounts</h2>
+                        <p class="section-desc">View, search and inspect customer bank accounts.</p>
+                    </div>
+                    <div class="section-badge-counter">
+                        <span id="accountsCountBadge" class="counter-badge counter-badge-blue">12 Accounts</span>
+                    </div>
+                </div>
+
+                <!-- Accounts Search and Filter Toolbar -->
+                <div class="toolbar-container">
+                    <div class="search-box">
+                        <input
+                            type="text"
+                            id="accountsSearchInput"
+                            placeholder="Search by Account Number, Customer Name, ID, or Branch..."
+                        >
+                    </div>
+
+                    <div class="filter-box">
+                        <label for="accountsTypeFilter">Type:</label>
+                        <select id="accountsTypeFilter">
+                            <option value="all" selected>All Types</option>
+                            <option value="Savings">Savings</option>
+                            <option value="Current">Current</option>
+                        </select>
+                    </div>
+
+                    <div class="filter-box">
+                        <label for="accountsStatusFilter">Status:</label>
+                        <select id="accountsStatusFilter">
+                            <option value="all" selected>All Statuses</option>
+                            <option value="active">Active</option>
+                            <option value="closed">Closed</option>
+                            <option value="frozen">Frozen</option>
+                        </select>
+                    </div>
+
+                    <button type="button" id="resetAccountsFilterBtn" class="btn-secondary">
+                        Reset Filters
+                    </button>
+                </div>
+
+                <!-- Accounts Table -->
+                <div class="table-responsive">
+                    <table class="admin-table" id="accountsTable">
+                        <thead>
+                            <tr>
+                                <th>Account No</th>
+                                <th>Customer ID</th>
+                                <th>Customer Name</th>
+                                <th>Account Type</th>
+                                <th>Branch</th>
+                                <th>Balance</th>
+                                <th>Opening Date</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="accountsTbody">
+                            <!-- Populated dynamically via JS -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <div id="noAccountsMessage" class="empty-state hidden">
+                    <p>No bank accounts match your search or filter criteria.</p>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Admin Dashboard Logic -->
+    <script src="js/admin_dashboard.js"></script>
+</body>
+</html>
