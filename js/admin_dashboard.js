@@ -1,353 +1,73 @@
-/**
- * Admin Dashboard - Banking System (Frontend-Only Demonstration)
- * Modules:
- * 1. Summary Statistics & Navigation
- * 2. Create Accounts
- * 3. Manage Loan Interest Rates
- * 4. Add New Branches
- * 5. All Customers
- * 6. Manage Accounts Viewer
- */
+
+"use strict";
+
+const API_URL = "http://localhost:8000";
+
+let fetchedCustomers = [];
+let fetchedBranches = [];
+let fetchedAccounts = [];
+let fetchedLoanTypes = [];
+
+let notificationTimeout = null;
 
 // ==========================================
-// 1. Initial Demonstration Data Store
+// INITIALIZATION
 // ==========================================
 
-// Demonstration Customers (Aligned with database customer profiles)
-let demoCustomers = [
-    {
-        id: 1,
-        name: "Arun Kumar",
-        email: "arun.kumar@example.com",
-        phone: "9876543210",
-        address: "Chennai, Tamil Nadu"
-    },
-    {
-        id: 2,
-        name: "Priya Sharma",
-        email: "priya.sharma@example.com",
-        phone: "9876543211",
-        address: "Bengaluru, Karnataka"
-    },
-    {
-        id: 3,
-        name: "Rahul Menon",
-        email: "rahul.menon@example.com",
-        phone: "9876543212",
-        address: "Kochi, Kerala"
-    },
-    {
-        id: 4,
-        name: "Sneha Reddy",
-        email: "sneha.reddy@example.com",
-        phone: "9876543213",
-        address: "Hyderabad, Telangana"
-    },
-    {
-        id: 5,
-        name: "Vikram Singh",
-        email: "vikram.singh@example.com",
-        phone: "9876543214",
-        address: "Mumbai, Maharashtra"
-    },
-    {
-        id: 6,
-        name: "Ananya Iyer",
-        email: "ananya.iyer@example.com",
-        phone: "9876543215",
-        address: "Coimbatore, Tamil Nadu"
-    },
-    {
-        id: 7,
-        name: "Karthik Nair",
-        email: "karthik.nair@example.com",
-        phone: "9876543216",
-        address: "Thiruvananthapuram, Kerala"
-    },
-    {
-        id: 8,
-        name: "Meera Das",
-        email: "meera.das@example.com",
-        phone: "9876543217",
-        address: "Kolkata, West Bengal"
-    }
-];
-
-// Demonstration Branches (Aligned with database branch table + codes)
-let demoBranches = [
-    {
-        id: 1,
-        code: "BR-CHE01",
-        name: "Chennai Main Branch",
-        city: "Chennai",
-        state: "Tamil Nadu",
-        address: "Mount Road, Anna Salai"
-    },
-    {
-        id: 2,
-        code: "BR-BLR01",
-        name: "Bengaluru Branch",
-        city: "Bengaluru",
-        state: "Karnataka",
-        address: "MG Road, Indiranagar"
-    },
-    {
-        id: 3,
-        code: "BR-COK01",
-        name: "Kochi Branch",
-        city: "Kochi",
-        state: "Kerala",
-        address: "Marine Drive, Ernakulam"
-    }
-];
-
-// Demonstration Loan Types & Standard Annual Interest Rates
-let demoLoanTypes = [
-    {
-        id: 1,
-        category: "Home Loan",
-        description: "Secured financing for residential purchase and property construction",
-        rate: 8.50
-    },
-    {
-        id: 2,
-        category: "Personal Loan",
-        description: "Unsecured multi-purpose personal credit facility",
-        rate: 12.50
-    },
-    {
-        id: 3,
-        category: "Education Loan",
-        description: "Subsidized loans for domestic and international higher education",
-        rate: 7.25
-    },
-    {
-        id: 4,
-        category: "Vehicle Loan",
-        description: "Auto financing for commercial and private passenger vehicles",
-        rate: 9.00
-    },
-    {
-        id: 5,
-        category: "Business Loan",
-        description: "Working capital and expansion credit lines for enterprises",
-        rate: 10.50
-    }
-];
-
-// Demonstration Bank Accounts
-let demoAccounts = [
-    {
-        account_no: 1001,
-        customer_id: 1,
-        customer_name: "Arun Kumar",
-        account_type: "Savings",
-        branch: "Chennai Main Branch",
-        balance: 14500.00,
-        opened_on: "2024-01-15",
-        status: "active"
-    },
-    {
-        account_no: 1002,
-        customer_id: 2,
-        customer_name: "Priya Sharma",
-        account_type: "Savings",
-        branch: "Bengaluru Branch",
-        balance: 0.00,
-        opened_on: "2024-02-20",
-        status: "closed"
-    },
-    {
-        account_no: 1003,
-        customer_id: 2,
-        customer_name: "Priya Sharma",
-        account_type: "Current",
-        branch: "Bengaluru Branch",
-        balance: 82400.00,
-        opened_on: "2024-03-10",
-        status: "active"
-    },
-    {
-        account_no: 1004,
-        customer_id: 3,
-        customer_name: "Rahul Menon",
-        account_type: "Current",
-        branch: "Kochi Branch",
-        balance: 0.00,
-        opened_on: "2024-04-05",
-        status: "active"
-    },
-    {
-        account_no: 1005,
-        customer_id: 4,
-        customer_name: "Sneha Reddy",
-        account_type: "Current",
-        branch: "Bengaluru Branch",
-        balance: 75000.00,
-        opened_on: "2024-05-12",
-        status: "active"
-    },
-    {
-        account_no: 1006,
-        customer_id: 4,
-        customer_name: "Sneha Reddy",
-        account_type: "Savings",
-        branch: "Chennai Main Branch",
-        balance: 12850.00,
-        opened_on: "2024-06-01",
-        status: "active"
-    },
-    {
-        account_no: 1007,
-        customer_id: 5,
-        customer_name: "Vikram Singh",
-        account_type: "Savings",
-        branch: "Chennai Main Branch",
-        balance: 250.50,
-        opened_on: "2024-07-18",
-        status: "active"
-    },
-    {
-        account_no: 1008,
-        customer_id: 1,
-        customer_name: "Arun Kumar",
-        account_type: "Current",
-        branch: "Chennai Main Branch",
-        balance: 35000.00,
-        opened_on: "2024-08-09",
-        status: "active"
-    },
-    {
-        account_no: 1009,
-        customer_id: 6,
-        customer_name: "Ananya Iyer",
-        account_type: "Savings",
-        branch: "Bengaluru Branch",
-        balance: 5400.00,
-        opened_on: "2024-09-14",
-        status: "active"
-    },
-    {
-        account_no: 1010,
-        customer_id: 7,
-        customer_name: "Karthik Nair",
-        account_type: "Savings",
-        branch: "Kochi Branch",
-        balance: 24100.00,
-        opened_on: "2024-10-02",
-        status: "active"
-    },
-    {
-        account_no: 1011,
-        customer_id: 7,
-        customer_name: "Karthik Nair",
-        account_type: "Current",
-        branch: "Kochi Branch",
-        balance: 50000.00,
-        opened_on: "2024-10-15",
-        status: "active"
-    },
-    {
-        account_no: 1012,
-        customer_id: 8,
-        customer_name: "Meera Das",
-        account_type: "Savings",
-        branch: "Chennai Main Branch",
-        balance: 18750.00,
-        opened_on: "2024-10-22",
-        status: "active"
-    }
-];
-
-// Sequential generator for demonstration account numbers
-let nextAccountNo = 1013;
-let nextBranchId = 4;
-
-// ==========================================
-// 2. Lifecycle & Initialization
-// ==========================================
-
-document.addEventListener("DOMContentLoaded", () => {
-    updateStatistics();
+document.addEventListener("DOMContentLoaded", async () => {
     initNavigation();
     initLogout();
-
-    initCreateAccountsModule();
-    initLoanRatesModule();
-    initAddBranchModule();
-    initCustomersModule();
-    initAccountsModule();
-
     initNotificationEvents();
+    initCustomersSearch();
+    initAccountsFilters();
+    initAddLoanTypeForm();
+    initCreateAccountForm();
+
+    // Load independent resources together.
+    const [customers, branches] = await Promise.all([
+        loadCustomersModule(),
+        loadBranchesModule()
+    ]);
+
+    // Accounts depend on customers.
+    if (customers !== null) {
+        await loadAccountsModule(customers);
+    }
+
+    await loadLoanRatesModule();
 });
 
 // ==========================================
-// 3. Navigation & Summary Statistics
+// NAVIGATION AND LOGOUT
 // ==========================================
 
-/**
- * Calculates and updates Summary Statistics Cards
- */
-function updateStatistics() {
-    const elTotalCustomers = document.getElementById("statTotalCustomers");
-    const elTotalAccounts = document.getElementById("statTotalAccounts");
-    const elTotalBranches = document.getElementById("statTotalBranches");
-    const elAvailableLoanTypes = document.getElementById("statAvailableLoanTypes");
-
-    if (elTotalCustomers) elTotalCustomers.textContent = demoCustomers.length;
-    if (elTotalAccounts) elTotalAccounts.textContent = demoAccounts.length;
-    if (elTotalBranches) elTotalBranches.textContent = demoBranches.length;
-    if (elAvailableLoanTypes) elAvailableLoanTypes.textContent = demoLoanTypes.length;
-
-    // Badges
-    const customersCountBadge = document.getElementById("customersCountBadge");
-    if (customersCountBadge) {
-        customersCountBadge.textContent = `${demoCustomers.length} Customers`;
-    }
-
-    const accountsCountBadge = document.getElementById("accountsCountBadge");
-    if (accountsCountBadge) {
-        accountsCountBadge.textContent = `${demoAccounts.length} Accounts`;
-    }
-
-    const loanTypesCountBadge = document.getElementById("loanTypesCountBadge");
-    if (loanTypesCountBadge) {
-        loanTypesCountBadge.textContent = `${demoLoanTypes.length} Products`;
-    }
-}
-
-/**
- * Smooth Navigation between Sidebar items and sections
- */
 function initNavigation() {
-    const navLinks = document.querySelectorAll(".sidebar nav a.nav-item");
+    const links = document.querySelectorAll(".sidebar nav a.nav-item");
 
-    navLinks.forEach(link => {
-        link.addEventListener("click", (e) => {
-            e.preventDefault();
-            navLinks.forEach(item => item.classList.remove("active"));
+    links.forEach(link => {
+        link.addEventListener("click", event => {
+            event.preventDefault();
+
+            links.forEach(item => item.classList.remove("active"));
             link.classList.add("active");
 
-            const targetId = link.getAttribute("href");
-            if (targetId && targetId.startsWith("#")) {
-                const targetSection = document.querySelector(targetId);
-                if (targetSection) {
-                    targetSection.scrollIntoView({ behavior: "smooth", block: "start" });
-                }
+            const target = document.querySelector(link.getAttribute("href"));
+            if (target) {
+                target.scrollIntoView({
+                    behavior: "smooth",
+                    block: "start"
+                });
             }
         });
     });
 }
 
-/**
- * Logout Handler
- */
 function initLogout() {
-    const logoutBtn = document.getElementById("logoutButton");
-    if (logoutBtn) {
-        logoutBtn.addEventListener("click", () => {
-            const confirmed = confirm("Are you sure you want to log out of the Admin Panel?");
-            if (confirmed) {
+    const button = document.getElementById("logoutButton");
+
+    if (button) {
+        button.addEventListener("click", () => {
+            if (confirm("Are you sure you want to log out?")) {
                 window.location.href = "login.html";
             }
         });
@@ -355,544 +75,799 @@ function initLogout() {
 }
 
 // ==========================================
-// 4. Module 1: Create Accounts
+// API AND DISPLAY HELPERS
 // ==========================================
 
-function initCreateAccountsModule() {
-    populateCustomerDropdown();
-    populateBranchDropdown();
+async function apiRequest(url, options = {}) {
+    const response = await fetch(`${API_URL}${url}`, options);
 
-    const form = document.getElementById("createAccountForm");
-    if (!form) return;
+    const data = await response.json().catch(() => ({}));
 
-    form.addEventListener("submit", (e) => {
-        e.preventDefault();
+    if (!response.ok) {
+        const message =
+            data.detail ||
+            data.message ||
+            `Request failed with HTTP ${response.status}`;
 
-        const customerSelect = document.getElementById("accountCustomerSelect");
-        const branchSelect = document.getElementById("accountBranchSelect");
-        const typeSelect = document.getElementById("accountTypeSelect");
-        const depositInput = document.getElementById("initialDepositInput");
+        throw new Error(message);
+    }
 
-        const customerId = Number(customerSelect.value);
-        const branchId = Number(branchSelect.value);
-        const accountType = typeSelect.value;
-        const initialDeposit = parseFloat(depositInput.value);
-
-        // Validation
-        if (!customerId || isNaN(customerId)) {
-            alert("Please select a valid customer.");
-            return;
-        }
-
-        if (!branchId || isNaN(branchId)) {
-            alert("Please select a valid branch location.");
-            return;
-        }
-
-        if (!accountType) {
-            alert("Please select an account type.");
-            return;
-        }
-
-        if (isNaN(initialDeposit) || initialDeposit < 0) {
-            alert("Initial deposit amount cannot be negative.");
-            return;
-        }
-
-        const customer = demoCustomers.find(c => c.id === customerId);
-        const branch = demoBranches.find(b => b.id === branchId);
-
-        if (!customer || !branch) {
-            alert("Selected customer or branch does not exist.");
-            return;
-        }
-
-        // Generate unique demonstration account number
-        const assignedAccountNo = nextAccountNo++;
-        const todayDate = new Date().toISOString().split("T")[0];
-
-        // Create account record in demonstration state
-        const newAccount = {
-            account_no: assignedAccountNo,
-            customer_id: customer.id,
-            customer_name: customer.name,
-            account_type: accountType,
-            branch: branch.name,
-            balance: initialDeposit,
-            opened_on: todayDate,
-            status: "active"
-        };
-
-        demoAccounts.unshift(newAccount);
-
-        // Reset form
-        form.reset();
-
-        // Synchronize interface
-        updateStatistics();
-        applyAccountsFilters();
-
-        // Notification
-        showNotification(
-            `Account #${assignedAccountNo} (${accountType}) successfully created for ${customer.name} with initial deposit of ${formatCurrencyINR(initialDeposit)}. (Frontend Demonstration)`,
-            "success"
-        );
-    });
+    return data;
 }
 
-function populateCustomerDropdown() {
-    const customerSelect = document.getElementById("accountCustomerSelect");
-    if (!customerSelect) return;
+function escapeHtml(value) {
+    if (value === null || value === undefined) return "";
 
-    // Preserve the first placeholder option
-    customerSelect.innerHTML = `<option value="" disabled selected>-- Select an existing customer --</option>`;
+    return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+}
 
-    demoCustomers.forEach(customer => {
+function formatCurrencyINR(amount) {
+    return new Intl.NumberFormat("en-IN", {
+        style: "currency",
+        currency: "INR"
+    }).format(Number(amount || 0));
+}
+
+function displayValue(value) {
+    return value === null || value === undefined || value === ""
+        ? "—"
+        : String(value);
+}
+
+function setText(id, value) {
+    const element = document.getElementById(id);
+    if (element) element.textContent = value;
+}
+
+function showTableMessage(tbodyId, columnCount, message) {
+    const tbody = document.getElementById(tbodyId);
+    if (!tbody) return;
+
+    const row = document.createElement("tr");
+    const cell = document.createElement("td");
+
+    cell.colSpan = columnCount;
+    cell.style.textAlign = "center";
+    cell.style.padding = "25px";
+    cell.textContent = message;
+
+    row.appendChild(cell);
+    tbody.replaceChildren(row);
+}
+
+// ==========================================
+// CUSTOMERS
+// Endpoint: GET /customers
+// ==========================================
+
+async function loadCustomersModule() {
+    try {
+        const customers = await apiRequest("/customers");
+
+        if (!Array.isArray(customers)) {
+            throw new Error("The customer endpoint did not return an array.");
+        }
+
+        fetchedCustomers = customers;
+
+        setText("statTotalCustomers", customers.length);
+        setText("customersCountBadge", `${customers.length} Customers`);
+
+        populateCustomerDropdown(customers);
+        renderCustomersTable(customers);
+
+        return customers;
+
+    } catch (error) {
+        console.error("Customer loading error:", error);
+
+        setText("statTotalCustomers", "Error");
+        setText("customersCountBadge", "Failed to load");
+
+        showTableMessage(
+            "customersTbody",
+            5,
+            `Could not load customers: ${error.message}`
+        );
+
+        return null;
+    }
+}
+
+function populateCustomerDropdown(customers) {
+    const select = document.getElementById("accountCustomerSelect");
+    if (!select) return;
+
+    select.innerHTML = '<option value="">-- Select Customer --</option>';
+
+    customers.forEach(customer => {
         const option = document.createElement("option");
+
         option.value = customer.id;
-        option.textContent = `${customer.name} (ID: ${customer.id}) — ${customer.address}`;
-        customerSelect.appendChild(option);
+        option.textContent =
+            `${customer.name} (Customer ID: #${customer.id})`;
+
+        select.appendChild(option);
     });
-}
-
-function populateBranchDropdown() {
-    const branchSelect = document.getElementById("accountBranchSelect");
-    if (!branchSelect) return;
-
-    // Preserve the first placeholder option
-    branchSelect.innerHTML = `<option value="" disabled selected>-- Select a branch location --</option>`;
-
-    demoBranches.forEach(branch => {
-        const option = document.createElement("option");
-        option.value = branch.id;
-        option.textContent = `${branch.name} [${branch.code}] — ${branch.city}`;
-        branchSelect.appendChild(option);
-    });
-}
-
-// ==========================================
-// 5. Module 2: Manage Loan Interest Rates
-// ==========================================
-
-function initLoanRatesModule() {
-    renderLoanRatesTable();
-}
-
-function renderLoanRatesTable() {
-    const tbody = document.getElementById("loanRatesTbody");
-    if (!tbody) return;
-
-    tbody.innerHTML = "";
-
-    demoLoanTypes.forEach(loan => {
-        const row = document.createElement("tr");
-
-        row.innerHTML = `
-            <td><strong>${escapeHtml(loan.category)}</strong></td>
-            <td style="color: #64748b; font-size: 13px;">${escapeHtml(loan.description)}</td>
-            <td>
-                <span class="rate-current">${loan.rate.toFixed(2)}%</span>
-            </td>
-            <td>
-                <div class="rate-input-group">
-                    <input
-                        type="number"
-                        class="rate-input"
-                        id="newRateInput_${loan.id}"
-                        min="0.01"
-                        max="100.00"
-                        step="0.05"
-                        value="${loan.rate.toFixed(2)}"
-                        aria-label="New interest rate for ${escapeHtml(loan.category)}"
-                    >
-                    <span style="font-size: 13px; color: #64748b;">% p.a.</span>
-                </div>
-            </td>
-            <td class="text-center">
-                <button
-                    type="button"
-                    class="btn-sm btn-primary"
-                    onclick="handleUpdateLoanRate(${loan.id})"
-                >
-                    Update Rate
-                </button>
-            </td>
-        `;
-
-        tbody.appendChild(row);
-    });
-}
-
-window.handleUpdateLoanRate = function(loanId) {
-    const loan = demoLoanTypes.find(l => l.id === loanId);
-    if (!loan) return;
-
-    const input = document.getElementById(`newRateInput_${loanId}`);
-    if (!input) return;
-
-    const newRate = parseFloat(input.value);
-
-    // Validate interest rate
-    if (isNaN(newRate) || newRate <= 0 || newRate > 100) {
-        alert("Please enter a valid positive interest rate percentage between 0.01% and 100.00%.");
-        input.value = loan.rate.toFixed(2);
-        input.focus();
-        return;
-    }
-
-    if (newRate === loan.rate) {
-        alert(`The entered rate (${newRate.toFixed(2)}%) is the same as the current rate.`);
-        return;
-    }
-
-    const prevRate = loan.rate;
-    const confirmMessage =
-        `Confirm Loan Interest Rate Modification:\n\n` +
-        `• Loan Product: ${loan.category}\n` +
-        `• Previous Rate: ${prevRate.toFixed(2)}% p.a.\n` +
-        `• New Proposed Rate: ${newRate.toFixed(2)}% p.a.\n\n` +
-        `[Frontend Demonstration: This updates local JavaScript state.]`;
-
-    const confirmed = confirm(confirmMessage);
-    if (!confirmed) {
-        input.value = prevRate.toFixed(2);
-        return;
-    }
-
-    // Update in local demonstration store
-    loan.rate = newRate;
-
-    renderLoanRatesTable();
-
-    showNotification(
-        `Interest rate for ${loan.category} successfully updated from ${prevRate.toFixed(2)}% to ${newRate.toFixed(2)}% p.a. (Frontend Demonstration)`,
-        "success"
-    );
-};
-
-// ==========================================
-// 6. Module 3: Add New Branches
-// ==========================================
-
-function initAddBranchModule() {
-    renderBranchesTable();
-
-    const form = document.getElementById("addBranchForm");
-    if (!form) return;
-
-    form.addEventListener("submit", (e) => {
-        e.preventDefault();
-
-        const nameInput = document.getElementById("branchNameInput");
-        const codeInput = document.getElementById("branchCodeInput");
-        const cityInput = document.getElementById("branchCityInput");
-        const stateInput = document.getElementById("branchStateInput");
-        const addressInput = document.getElementById("branchAddressInput");
-
-        const branchName = nameInput.value.trim();
-        const branchCode = codeInput.value.trim().toUpperCase();
-        const branchCity = cityInput.value.trim();
-        const branchState = stateInput.value.trim();
-        const branchAddress = addressInput.value.trim();
-
-        // Validation
-        if (!branchName || !branchCode || !branchCity || !branchState || !branchAddress) {
-            alert("All branch fields are required.");
-            return;
-        }
-
-        // Prevent duplicate branch code
-        const codeExists = demoBranches.some(b => b.code.toUpperCase() === branchCode);
-        if (codeExists) {
-            alert(`A branch with code "${branchCode}" already exists. Please choose a unique branch code.`);
-            codeInput.focus();
-            return;
-        }
-
-        const confirmMessage =
-            `Confirm New Branch Registration:\n\n` +
-            `• Branch Code: ${branchCode}\n` +
-            `• Branch Name: ${branchName}\n` +
-            `• Location: ${branchCity}, ${branchState}\n` +
-            `• Address: ${branchAddress}\n\n` +
-            `[Frontend Demonstration: This adds the branch to local JavaScript state.]`;
-
-        const confirmed = confirm(confirmMessage);
-        if (!confirmed) return;
-
-        // Add to demonstration state
-        const newBranch = {
-            id: nextBranchId++,
-            code: branchCode,
-            name: branchName,
-            city: branchCity,
-            state: branchState,
-            address: branchAddress
-        };
-
-        demoBranches.push(newBranch);
-
-        // Reset form
-        form.reset();
-
-        // Synchronize interface
-        updateStatistics();
-        renderBranchesTable();
-        populateBranchDropdown(); // Make immediately available in Create Accounts dropdown!
-
-        showNotification(
-            `New branch "${branchName}" (${branchCode}) has been registered into the network. (Frontend Demonstration)`,
-            "success"
-        );
-    });
-}
-
-function renderBranchesTable() {
-    const tbody = document.getElementById("branchesTbody");
-    if (!tbody) return;
-
-    tbody.innerHTML = "";
-
-    demoBranches.forEach(branch => {
-        const row = document.createElement("tr");
-
-        row.innerHTML = `
-            <td>#${branch.id}</td>
-            <td class="font-mono"><strong>${escapeHtml(branch.code)}</strong></td>
-            <td><strong>${escapeHtml(branch.name)}</strong></td>
-            <td>${escapeHtml(branch.city)}</td>
-            <td>${escapeHtml(branch.state)}</td>
-            <td style="color: #64748b;">${escapeHtml(branch.address)}</td>
-        `;
-
-        tbody.appendChild(row);
-    });
-}
-
-// ==========================================
-// 7. Module 4: All Customers
-// ==========================================
-
-function initCustomersModule() {
-    const searchInput = document.getElementById("customersSearchInput");
-    const resetBtn = document.getElementById("resetCustomersFilterBtn");
-
-    if (searchInput) {
-        searchInput.addEventListener("input", applyCustomersSearch);
-    }
-
-    if (resetBtn) {
-        resetBtn.addEventListener("click", () => {
-            if (searchInput) searchInput.value = "";
-            applyCustomersSearch();
-        });
-    }
-
-    applyCustomersSearch();
-}
-
-function applyCustomersSearch() {
-    const searchInput = document.getElementById("customersSearchInput");
-    const query = searchInput ? searchInput.value.trim().toLowerCase() : "";
-
-    const filtered = demoCustomers.filter(customer => {
-        if (!query) return true;
-        return (
-            String(customer.id).includes(query) ||
-            customer.name.toLowerCase().includes(query) ||
-            customer.email.toLowerCase().includes(query) ||
-            customer.phone.includes(query) ||
-            customer.address.toLowerCase().includes(query)
-        );
-    });
-
-    renderCustomersTable(filtered);
 }
 
 function renderCustomersTable(customers) {
     const tbody = document.getElementById("customersTbody");
-    const emptyState = document.getElementById("noCustomersMessage");
+    const emptyMessage = document.getElementById("noCustomersMessage");
 
     if (!tbody) return;
 
     tbody.innerHTML = "";
 
     if (customers.length === 0) {
-        if (emptyState) emptyState.classList.remove("hidden");
+        showTableMessage("customersTbody", 5, "No customers found.");
+
+        if (emptyMessage) emptyMessage.classList.remove("hidden");
         return;
     }
 
-    if (emptyState) emptyState.classList.add("hidden");
+    if (emptyMessage) emptyMessage.classList.add("hidden");
 
     customers.forEach(customer => {
         const row = document.createElement("tr");
 
-        row.innerHTML = `
-            <td>#${customer.id}</td>
-            <td><strong>${escapeHtml(customer.name)}</strong></td>
-            <td style="color: #1e40af;">${escapeHtml(customer.email)}</td>
-            <td class="font-mono">${escapeHtml(customer.phone)}</td>
-            <td style="color: #64748b;">${escapeHtml(customer.address)}</td>
-        `;
+        const values = [
+            customer.id,
+            customer.name,
+            customer.dob,
+            customer.phone,
+            customer.address
+        ];
+
+        values.forEach(value => {
+            const cell = document.createElement("td");
+            cell.textContent = displayValue(value);
+            row.appendChild(cell);
+        });
 
         tbody.appendChild(row);
     });
 }
 
-// ==========================================
-// 8. Module 5: Manage Accounts Viewer
-// ==========================================
+function initCustomersSearch() {
+    const search = document.getElementById("customersSearchInput");
+    const reset = document.getElementById("resetCustomersFilterBtn");
 
-function initAccountsModule() {
-    const searchInput = document.getElementById("accountsSearchInput");
-    const typeFilter = document.getElementById("accountsTypeFilter");
-    const statusFilter = document.getElementById("accountsStatusFilter");
-    const resetBtn = document.getElementById("resetAccountsFilterBtn");
+    if (search) {
+        search.addEventListener("input", () => {
+            const query = search.value.trim().toLowerCase();
 
-    if (searchInput) searchInput.addEventListener("input", applyAccountsFilters);
-    if (typeFilter) typeFilter.addEventListener("change", applyAccountsFilters);
-    if (statusFilter) statusFilter.addEventListener("change", applyAccountsFilters);
+            const filtered = fetchedCustomers.filter(customer => {
+                const searchable = [
+                    customer.id,
+                    customer.name,
+                    customer.phone,
+                    customer.address,
+                    customer.dob
+                ].join(" ").toLowerCase();
 
-    if (resetBtn) {
-        resetBtn.addEventListener("click", () => {
-            if (searchInput) searchInput.value = "";
-            if (typeFilter) typeFilter.value = "all";
-            if (statusFilter) statusFilter.value = "all";
-            applyAccountsFilters();
+                return searchable.includes(query);
+            });
+
+            renderCustomersTable(filtered);
         });
     }
 
-    applyAccountsFilters();
+    if (reset) {
+        reset.addEventListener("click", () => {
+            if (search) search.value = "";
+            renderCustomersTable(fetchedCustomers);
+        });
+    }
 }
 
-function applyAccountsFilters() {
-    const searchInput = document.getElementById("accountsSearchInput");
-    const typeFilter = document.getElementById("accountsTypeFilter");
-    const statusFilter = document.getElementById("accountsStatusFilter");
+// ==========================================
+// BRANCHES
+// Endpoint: GET /branches/
+// ==========================================
 
-    const query = searchInput ? searchInput.value.trim().toLowerCase() : "";
-    const selectedType = typeFilter ? typeFilter.value : "all";
-    const selectedStatus = statusFilter ? statusFilter.value : "all";
+async function loadBranchesModule() {
+    try {
+        const branches = await apiRequest("/branches/");
 
-    const filtered = demoAccounts.filter(acc => {
-        const typeMatches = (selectedType === "all") || (acc.account_type === selectedType);
-        const statusMatches = (selectedStatus === "all") || (acc.status === selectedStatus);
+        if (!Array.isArray(branches)) {
+            throw new Error("The branch endpoint did not return an array.");
+        }
 
-        const queryMatches = !query ||
-            String(acc.account_no).includes(query) ||
-            String(acc.customer_id).includes(query) ||
-            acc.customer_name.toLowerCase().includes(query) ||
-            acc.branch.toLowerCase().includes(query);
+        fetchedBranches = branches;
 
-        return typeMatches && statusMatches && queryMatches;
+        setText("statTotalBranches", branches.length);
+        setText("branchesCountBadge", `${branches.length} Branches`);
+
+        renderBranchesTable(branches);
+        populateBranchDropdown(branches);
+
+        return branches;
+
+    } catch (error) {
+        console.error("Branch loading error:", error);
+
+        setText("statTotalBranches", "Error");
+        setText("branchesCountBadge", "Failed to load");
+
+        showTableMessage(
+            "branchesTbody",
+            2,
+            `Could not load branches: ${error.message}`
+        );
+
+        const select = document.getElementById("accountBranchSelect");
+
+        if (select) {
+            select.innerHTML =
+                '<option value="">Unable to load branches</option>';
+            select.disabled = true;
+        }
+
+        setText(
+            "branchSelectNote",
+            "Check that the backend is running and GET /branches/ is available."
+        );
+
+        return null;
+    }
+}
+
+// The backend response may use branch_id/branch_name or id/name.
+// Support either naming convention.
+function getBranchId(branch) {
+    return branch.branch_id ?? branch.id;
+}
+
+function getBranchName(branch) {
+    return branch.branch_name ?? branch.name;
+}
+
+function renderBranchesTable(branches) {
+    const tbody = document.getElementById("branchesTbody");
+    if (!tbody) return;
+
+    tbody.innerHTML = "";
+
+    if (branches.length === 0) {
+        showTableMessage("branchesTbody", 2, "No branches found.");
+        return;
+    }
+
+    branches.forEach(branch => {
+        const row = document.createElement("tr");
+
+        const idCell = document.createElement("td");
+        idCell.textContent = displayValue(getBranchId(branch));
+
+        const nameCell = document.createElement("td");
+        nameCell.textContent = displayValue(getBranchName(branch));
+
+        row.append(idCell, nameCell);
+        tbody.appendChild(row);
+    });
+}
+
+function populateBranchDropdown(branches) {
+    const select = document.getElementById("accountBranchSelect");
+    const note = document.getElementById("branchSelectNote");
+
+    if (!select) return;
+
+    select.innerHTML = '<option value="">-- Select Branch --</option>';
+
+    branches.forEach(branch => {
+        const branchId = getBranchId(branch);
+        const branchName = getBranchName(branch);
+
+        if (branchId === null || branchId === undefined) return;
+
+        const option = document.createElement("option");
+        option.value = branchId;
+        option.textContent =
+            `${branchName || "Branch"} (ID: ${branchId})`;
+
+        select.appendChild(option);
     });
 
-    renderAccountsTable(filtered);
+    select.disabled = branches.length === 0;
+
+    if (note) {
+        note.textContent = branches.length
+            ? `${branches.length} branches available.`
+            : "No branches are currently available.";
+    }
+}
+
+function getBranchDisplayName(branchId) {
+    const branch = fetchedBranches.find(
+        item => String(getBranchId(item)) === String(branchId)
+    );
+
+    return branch
+        ? getBranchName(branch) || `Branch #${branchId}`
+        : `Branch #${branchId}`;
+}
+
+// ==========================================
+// LOAN TYPES
+// GET /loan/types
+// POST /loan_type/add
+// ==========================================
+
+async function loadLoanRatesModule() {
+    try {
+        const loanTypes = await apiRequest("/loan/types");
+
+        if (!Array.isArray(loanTypes)) {
+            throw new Error("The loan endpoint did not return an array.");
+        }
+
+        fetchedLoanTypes = loanTypes;
+
+        setText("statAvailableLoanTypes", loanTypes.length);
+        setText("loanTypesCountBadge", `${loanTypes.length} Loan Types`);
+
+        renderLoanTypesTable(loanTypes);
+
+        return loanTypes;
+
+    } catch (error) {
+        console.error("Loan type loading error:", error);
+
+        setText("statAvailableLoanTypes", "Error");
+        setText("loanTypesCountBadge", "Failed to load");
+
+        showTableMessage(
+            "loanRatesTbody",
+            3,
+            `Could not load loan types: ${error.message}`
+        );
+
+        return null;
+    }
+}
+
+function renderLoanTypesTable(loanTypes) {
+    const tbody = document.getElementById("loanRatesTbody");
+    if (!tbody) return;
+
+    tbody.innerHTML = "";
+
+    if (loanTypes.length === 0) {
+        showTableMessage("loanRatesTbody", 3, "No loan types available.");
+        return;
+    }
+
+    loanTypes.forEach(loan => {
+        const row = document.createElement("tr");
+
+        const values = [
+            loan.id ?? loan.loan_type_id,
+            loan.category,
+            loan.interest_rate
+        ];
+
+        values.forEach((value, index) => {
+            const cell = document.createElement("td");
+
+            if (index === 2 && value !== null && value !== undefined) {
+                cell.textContent = `${value}%`;
+            } else {
+                cell.textContent = displayValue(value);
+            }
+
+            row.appendChild(cell);
+        });
+
+        tbody.appendChild(row);
+    });
+}
+
+function initAddLoanTypeForm() {
+    const form = document.getElementById("addLoanTypeForm");
+    const submitButton = document.getElementById("addLoanTypeSubmitBtn");
+
+    if (!form) return;
+
+    form.addEventListener("submit", async event => {
+        event.preventDefault();
+
+        const categoryInput = document.getElementById("loanCategoryInput");
+        const rateInput = document.getElementById("loanInterestRateInput");
+
+        const category = categoryInput.value.trim();
+        const interestRate = Number(rateInput.value);
+
+        if (!category) {
+            showNotification("Enter a loan category.", "warning");
+            return;
+        }
+
+        if (
+            !Number.isFinite(interestRate) ||
+            interestRate <= 0 ||
+            interestRate > 100
+        ) {
+            showNotification(
+                "Interest rate must be greater than 0 and at most 100%.",
+                "warning"
+            );
+            return;
+        }
+
+        submitButton.disabled = true;
+        submitButton.textContent = "Adding Loan Type...";
+
+        try {
+            // This matches the existing FastAPI addLoanType request schema.
+            const result = await apiRequest("/loan_type/add", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    category: category,
+                    interest_rate: interestRate
+                })
+            });
+
+            showNotification(
+                `Loan type "${result.category || category}" added successfully. ID: #${result.loan_type_id}.`,
+                "success"
+            );
+
+            form.reset();
+
+            // Fetch the updated database records.
+            await loadLoanRatesModule();
+
+        } catch (error) {
+            console.error("Add loan type error:", error);
+            showNotification(
+                `Could not add loan type: ${error.message}`,
+                "warning"
+            );
+
+        } finally {
+            submitButton.disabled = false;
+            submitButton.textContent = "Add Loan Type";
+        }
+    });
+}
+
+// ==========================================
+// ACCOUNTS
+// GET /accounts/{customer_id}
+// ==========================================
+
+async function loadAccountsModule(customers) {
+    try {
+        if (!Array.isArray(customers)) {
+            throw new Error("Invalid customer list.");
+        }
+
+        const accountLists = await Promise.all(
+            customers.map(async customer => {
+                const accounts = await apiRequest(
+                    `/accounts/${customer.id}`
+                );
+
+                if (!Array.isArray(accounts)) {
+                    throw new Error(
+                        `Invalid account response for customer ${customer.id}.`
+                    );
+                }
+
+                return accounts.map(account => ({
+                    ...account,
+                    customer_id: customer.id,
+                    customer_name: customer.name
+                }));
+            })
+        );
+
+        fetchedAccounts = accountLists.flat();
+
+        setText("statTotalAccounts", fetchedAccounts.length);
+        setText("accountsCountBadge", `${fetchedAccounts.length} Accounts`);
+
+        renderAccountsTable(fetchedAccounts);
+
+    } catch (error) {
+        console.error("Account loading error:", error);
+
+        setText("statTotalAccounts", "Error");
+        setText("accountsCountBadge", "Failed to load");
+
+        showTableMessage(
+            "accountsTbody",
+            8,
+            `Could not load accounts: ${error.message}`
+        );
+    }
 }
 
 function renderAccountsTable(accounts) {
     const tbody = document.getElementById("accountsTbody");
-    const emptyState = document.getElementById("noAccountsMessage");
+    const emptyMessage = document.getElementById("noAccountsMessage");
 
     if (!tbody) return;
 
     tbody.innerHTML = "";
 
     if (accounts.length === 0) {
-        if (emptyState) emptyState.classList.remove("hidden");
+        showTableMessage("accountsTbody", 8, "No accounts found.");
+
+        if (emptyMessage) emptyMessage.classList.remove("hidden");
         return;
     }
 
-    if (emptyState) emptyState.classList.add("hidden");
+    if (emptyMessage) emptyMessage.classList.add("hidden");
 
-    accounts.forEach(acc => {
+    accounts.forEach(account => {
         const row = document.createElement("tr");
 
-        let statusClass = "status-active";
-        if (acc.status === "closed") statusClass = "status-closed";
-        if (acc.status === "frozen") statusClass = "status-frozen";
+        const values = [
+            account.account_no,
+            account.customer_id,
+            account.customer_name,
+            account.account_type,
+            getBranchDisplayName(account.branch_id),
+            formatCurrencyINR(account.balance),
+            account.opened_on,
+            account.status
+        ];
 
-        row.innerHTML = `
-            <td class="font-mono"><strong>${acc.account_no}</strong></td>
-            <td>#${acc.customer_id}</td>
-            <td><strong>${escapeHtml(acc.customer_name)}</strong></td>
-            <td>${escapeHtml(acc.account_type)}</td>
-            <td>${escapeHtml(acc.branch)}</td>
-            <td><strong>${formatCurrencyINR(acc.balance)}</strong></td>
-            <td>${acc.opened_on}</td>
-            <td>
-                <span class="status-badge ${statusClass}">
-                    ${acc.status}
-                </span>
-            </td>
-        `;
+        values.forEach(value => {
+            const cell = document.createElement("td");
+            cell.textContent = displayValue(value);
+            row.appendChild(cell);
+        });
 
         tbody.appendChild(row);
     });
 }
 
+function applyAccountFilters() {
+    const searchInput = document.getElementById("accountsSearchInput");
+    const typeFilter = document.getElementById("accountsTypeFilter");
+    const statusFilter = document.getElementById("accountsStatusFilter");
+
+    const query = searchInput.value.trim().toLowerCase();
+    const selectedType = typeFilter.value.toLowerCase();
+    const selectedStatus = statusFilter.value.toLowerCase();
+
+    const filtered = fetchedAccounts.filter(account => {
+        const searchable = [
+            account.account_no,
+            account.customer_id,
+            account.customer_name,
+            account.account_type,
+            getBranchDisplayName(account.branch_id),
+            account.balance,
+            account.status
+        ].join(" ").toLowerCase();
+
+        const matchesSearch = searchable.includes(query);
+
+        const matchesType =
+            selectedType === "all" ||
+            String(account.account_type).toLowerCase() === selectedType;
+
+        const matchesStatus =
+            selectedStatus === "all" ||
+            String(account.status).toLowerCase() === selectedStatus;
+
+        return matchesSearch && matchesType && matchesStatus;
+    });
+
+    renderAccountsTable(filtered);
+}
+
+function initAccountsFilters() {
+    const searchInput = document.getElementById("accountsSearchInput");
+    const typeFilter = document.getElementById("accountsTypeFilter");
+    const statusFilter = document.getElementById("accountsStatusFilter");
+    const resetButton = document.getElementById("resetAccountsFilterBtn");
+
+    if (searchInput) {
+        searchInput.addEventListener("input", applyAccountFilters);
+    }
+
+    if (typeFilter) {
+        typeFilter.addEventListener("change", applyAccountFilters);
+    }
+
+    if (statusFilter) {
+        statusFilter.addEventListener("change", applyAccountFilters);
+    }
+
+    if (resetButton) {
+        resetButton.addEventListener("click", () => {
+            searchInput.value = "";
+            typeFilter.value = "all";
+            statusFilter.value = "all";
+            renderAccountsTable(fetchedAccounts);
+        });
+    }
+}
+
 // ==========================================
-// 9. Notifications & Feedback
+// CREATE ACCOUNT
+// POST /account/create
+// POST /account/deposit
 // ==========================================
 
-let notificationTimeout = null;
+function initCreateAccountForm() {
+    const form = document.getElementById("createAccountForm");
+    const submitButton = document.getElementById("createAccountSubmitBtn");
+
+    if (!form) return;
+
+    form.addEventListener("submit", async event => {
+        event.preventDefault();
+
+        const customerId = Number(
+            document.getElementById("accountCustomerSelect").value
+        );
+
+        const branchId = Number(
+            document.getElementById("accountBranchSelect").value
+        );
+
+        const accountType =
+            document.getElementById("accountTypeSelect").value;
+
+        const initialDeposit = Number(
+            document.getElementById("initialDepositInput").value
+        );
+
+        if (!customerId || !Number.isFinite(customerId)) {
+            showNotification("Please select a customer.", "warning");
+            return;
+        }
+
+        if (!branchId || !Number.isFinite(branchId)) {
+            showNotification("Please select a branch.", "warning");
+            return;
+        }
+
+        if (!["Savings", "Current"].includes(accountType)) {
+            showNotification("Select a valid account type.", "warning");
+            return;
+        }
+
+        if (!Number.isFinite(initialDeposit) || initialDeposit < 0) {
+            showNotification(
+                "Initial deposit must be zero or greater.",
+                "warning"
+            );
+            return;
+        }
+
+        submitButton.disabled = true;
+        submitButton.textContent = "Creating Account...";
+
+        let newAccountNo = null;
+
+        try {
+            const createdAccount = await apiRequest("/account/create", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    customer_id: customerId,
+                    branch_id: branchId,
+                    account_type: accountType
+                })
+            });
+
+            newAccountNo = createdAccount.account_no;
+
+            if (!newAccountNo) {
+                throw new Error(
+                    "The server did not return the new account number."
+                );
+            }
+
+            if (initialDeposit > 0) {
+                submitButton.textContent = "Processing Deposit...";
+
+                const depositResult = await apiRequest("/account/deposit", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        account_no: Number(newAccountNo),
+                        amount: initialDeposit
+                    })
+                });
+
+                showNotification(
+                    `Account #${newAccountNo} created. Initial deposit successful. Transaction ID: #${depositResult.transaction_id}.`,
+                    "success"
+                );
+
+            } else {
+                showNotification(
+                    `Account #${newAccountNo} created successfully.`,
+                    "success"
+                );
+            }
+
+            form.reset();
+
+            // Refresh the account list and dashboard count.
+            await loadAccountsModule(fetchedCustomers);
+
+        } catch (error) {
+            console.error("Account creation error:", error);
+
+            if (newAccountNo) {
+                showNotification(
+                    `Account #${newAccountNo} was created, but the subsequent operation failed: ${error.message}`,
+                    "warning"
+                );
+
+                await loadAccountsModule(fetchedCustomers);
+            } else {
+                showNotification(
+                    `Account creation failed: ${error.message}`,
+                    "warning"
+                );
+            }
+
+        } finally {
+            submitButton.disabled = false;
+            submitButton.textContent = "Create Account";
+        }
+    });
+}
+
+// ==========================================
+// NOTIFICATIONS
+// ==========================================
 
 function initNotificationEvents() {
-    const closeBtn = document.getElementById("notificationClose");
-    if (closeBtn) {
-        closeBtn.addEventListener("click", hideNotification);
+    const closeButton = document.getElementById("notificationClose");
+
+    if (closeButton) {
+        closeButton.addEventListener("click", hideNotification);
     }
 }
 
 function showNotification(message, type = "info") {
     const banner = document.getElementById("actionNotification");
-    const messageSpan = document.getElementById("notificationMessage");
+    const messageElement = document.getElementById("notificationMessage");
 
-    if (!banner || !messageSpan) return;
+    if (!banner || !messageElement) {
+        alert(message);
+        return;
+    }
 
     if (notificationTimeout) {
         clearTimeout(notificationTimeout);
     }
 
-    messageSpan.textContent = message;
+    messageElement.textContent = message;
     banner.className = `notification-banner ${type}`;
     banner.classList.remove("hidden");
 
-    notificationTimeout = setTimeout(() => {
-        hideNotification();
-    }, 6000);
+    notificationTimeout = setTimeout(hideNotification, 8000);
 }
 
 function hideNotification() {
     const banner = document.getElementById("actionNotification");
+
     if (banner) {
         banner.classList.add("hidden");
     }
-}
-
-// ==========================================
-// 10. Utility Functions
-// ==========================================
-
-/**
- * Format number as Indian Rupee (INR)
- */
-function formatCurrencyINR(amount) {
-    return new Intl.NumberFormat("en-IN", {
-        style: "currency",
-        currency: "INR"
-    }).format(Number(amount));
-}
-
-/**
- * Escape special HTML characters to prevent XSS
- */
-function escapeHtml(str) {
-    if (!str) return "";
-    return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#039;");
 }
