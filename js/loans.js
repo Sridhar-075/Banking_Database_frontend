@@ -15,7 +15,8 @@ const repaymentFormMessage =
 
 const repayBtn =
     document.getElementById("repayBtn");
-
+const repaymentReceipt =
+    document.getElementById("repaymentReceipt");
 let selectedLoanId = null;
 const API_URL = "http://localhost:8000";
 
@@ -254,7 +255,7 @@ function displayLoans(loans) {
         const historyButton = document.createElement("button");
         historyButton.className = "history-btn";
         historyButton.textContent = "View Repayment History";
-        
+
         historyButton.addEventListener("click", () => {
             loadRepayments(loan.loan_id, loan.category);
         });
@@ -384,8 +385,7 @@ function openRepaymentForm(loan) {
     repaymentFormSection.hidden = false;
 
     selectedLoanInfo.textContent =
-        `${loan.category} Loan | Outstanding: ${
-            formatCurrency(loan.principal_outstanding)
+        `${loan.category} Loan | Outstanding: ${formatCurrency(loan.principal_outstanding)
         } | EMI: ${formatCurrency(loan.emi_amount)}`;
 
     repaymentAmount.value = "";
@@ -431,14 +431,11 @@ repaymentForm.addEventListener("submit", async (event) => {
         const data = await response.json();
 
         if (!response.ok) {
-            throw new Error(
-                data.detail || "Repayment failed."
-            );
+            throw new Error(data.detail || "Repayment failed.");
         }
 
-        repaymentFormMessage.style.color = "#16a34a";
-        repaymentFormMessage.textContent =
-            "Loan repayment successful!";
+        displayRepaymentReceipt(data);
+
 
         // Refresh loan balances and repayment history
         await loadLoans();
@@ -564,6 +561,56 @@ function displayCreatedLoan(data) {
         formatDate(data.next_payment_due);
 
     createLoanReceipt.scrollIntoView({
+        behavior: "smooth"
+    });
+}
+
+function displayRepaymentReceipt(data) {
+
+    repaymentReceipt.hidden = false;
+
+    document.getElementById("receiptMessage").textContent =
+        data.message;
+
+    document.getElementById("receiptTransactionId").textContent =
+        data.transaction_id;
+
+    document.getElementById("receiptRepaymentId").textContent =
+        data.repayment_id;
+
+    document.getElementById("receiptInstallment").textContent =
+        data.installment_number;
+
+    document.getElementById("receiptDue").textContent =
+        formatDate(data.installment_due);
+
+    document.getElementById("receiptAmount").textContent =
+        formatCurrency(data.amount_paid);
+
+    document.getElementById("receiptInterest").textContent =
+        formatCurrency(data.interest_paid);
+
+    document.getElementById("receiptPrincipal").textContent =
+        formatCurrency(data.principal_paid);
+
+    document.getElementById("receiptPrevious").textContent =
+        formatCurrency(data.previous_outstanding);
+
+    document.getElementById("receiptNew").textContent =
+        formatCurrency(data.new_outstanding);
+
+    document.getElementById("receiptRefund").textContent =
+        formatCurrency(data.amount_refund);
+
+    document.getElementById("receiptStatus").textContent =
+        data.loan_status;
+
+    document.getElementById("receiptNextDue").textContent =
+        data.next_payment_due
+            ? formatDate(data.next_payment_due)
+            : "No further payments";
+
+    repaymentReceipt.scrollIntoView({
         behavior: "smooth"
     });
 }

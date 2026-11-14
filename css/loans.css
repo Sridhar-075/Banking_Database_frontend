@@ -374,6 +374,47 @@ th {
     margin-bottom: 20px;
 }
 
+.repayment-receipt {
+    margin-top: 25px;
+    padding: 25px;
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.repayment-receipt h2 {
+    color: #172554;
+    margin-bottom: 15px;
+}
+
+#receiptMessage {
+    color: #16a34a;
+    font-weight: bold;
+    margin-bottom: 20px;
+}
+
+.receipt-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 20px;
+}
+
+.receipt-grid div {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.receipt-grid span {
+    color: #64748b;
+    font-size: 13px;
+}
+
+.receipt-grid strong {
+    color: #172554;
+    overflow-wrap: anywhere;
+}
+
 @media (max-width: 600px) {
     #createLoanForm {
         grid-template-columns: 1fr;
